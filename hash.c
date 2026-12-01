@@ -20,9 +20,13 @@ void ht_insert(HashTable *p_hash, const Student x)
  */
 int ht_hash(const char s[])
 {
-        /*
-          Энд функцыг хэрэгжүүл
-        */
+    unsigned long h = 5381;
+    int i;
+
+    for (i = 0; s[i] != '\0'; i++)
+        h = h * 33 + (unsigned char)s[i];
+
+    return (int)(h % HASH_TABLE_SIZE);
 }
 
 /*
@@ -66,9 +70,10 @@ Student *ht_search(HashTable *p_hash, const char id[])
  */
 void ht_update(HashTable *p_hash, const Student x)
 {
-        /*
-          Энд функцыг хэрэгжүүл 
-        */
+    Elm *e = l_search(&p_hash->h[ht_hash(id)], id);
+    if (e == NULL)
+        return NULL;
+    return &e->x;
 }
 
 /*
@@ -77,9 +82,15 @@ void ht_update(HashTable *p_hash, const Student x)
  */
 void ht_del(HashTable *p_hash, const char id[])
 {
-        /*
-          Энд функцыг хэрэгжүүл 
-        */
+    int h = ht_hash(x.id);
+    Elm *e = l_search(&p_hash->h[h], x.id);
+
+    if (e == NULL) {
+        l_push_back(&p_hash->h[h], x);
+    } else {
+        strcpy(e->x.ovog, x.ovog);
+        strcpy(e->x.ner, x.ner);
+    }
 }
 
 /*
