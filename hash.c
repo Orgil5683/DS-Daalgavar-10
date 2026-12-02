@@ -20,13 +20,14 @@ void ht_insert(HashTable *p_hash, const Student x)
  */
 int ht_hash(const char s[])
 {
-    unsigned long h = 5381;
-    int i;
+        /* djb2 алгоритм */
+        unsigned long h = 5381;
+        int i;
 
-    for (i = 0; s[i] != '\0'; i++)
-        h = h * 33 + (unsigned char)s[i];
+        for (i = 0; s[i] != '\0'; i++)
+                h = h * 33 + (unsigned char)s[i];
 
-    return (int)(h % HASH_TABLE_SIZE);
+        return (int)(h % HASH_TABLE_SIZE);
 }
 
 /*
@@ -58,9 +59,10 @@ void ht_init(HashTable *p_hash)
  */
 Student *ht_search(HashTable *p_hash, const char id[])
 {
-        /*
-          Энд функцыг хэрэгжүүл
-        */
+        Elm *e = l_search(&p_hash->h[ht_hash(id)], id);
+        if (e == NULL)
+                return NULL;
+        return &e->x;
 }
 
 /*
@@ -70,10 +72,15 @@ Student *ht_search(HashTable *p_hash, const char id[])
  */
 void ht_update(HashTable *p_hash, const Student x)
 {
-    Elm *e = l_search(&p_hash->h[ht_hash(id)], id);
-    if (e == NULL)
-        return NULL;
-    return &e->x;
+        int h = ht_hash(x.id);
+        Elm *e = l_search(&p_hash->h[h], x.id);
+
+        if (e == NULL) {
+                l_push_back(&p_hash->h[h], x);
+        } else {
+                strcpy(e->x.ovog, x.ovog);
+                strcpy(e->x.ner, x.ner);
+        }
 }
 
 /*
@@ -82,15 +89,16 @@ void ht_update(HashTable *p_hash, const Student x)
  */
 void ht_del(HashTable *p_hash, const char id[])
 {
-    int h = ht_hash(x.id);
-    Elm *e = l_search(&p_hash->h[h], x.id);
+        List *l = &p_hash->h[ht_hash(id)];
+        Elm *e;
+        int pos = 0;
 
-    if (e == NULL) {
-        l_push_back(&p_hash->h[h], x);
-    } else {
-        strcpy(e->x.ovog, x.ovog);
-        strcpy(e->x.ner, x.ner);
-    }
+        for (e = l->head; e != NULL; e = e->next, pos++) {
+                if (strcmp(e->x.id, id) == 0) {
+                        l_erase(l, pos);
+                        return;
+                }
+        }
 }
 
 /*
