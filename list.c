@@ -1,29 +1,30 @@
 #include "DS.h"
 
-static Elm *new_elm(Student	 x)
+/* Шинэ зангилаа үүсгэх туслах функц */
+static Elm *new_elm(Student x)
 {
         Elm *e = (Elm *)malloc(sizeof(Elm));
-        if (e != NULL) {
-                e->x = x;
-                e->next = NULL;
+        if (e == NULL) {
+                fprintf(stderr, "Memory allocation failed\n");
+                exit(1);
         }
+        e->x = x;
+        e->next = NULL;
         return e;
 }
 
 /* p-ийн зааж буй List-д x утгыг төгсгөлд хийнэ */
 void l_push_back(List *p, Student x)
 {
-	Elm *e = new_elm(x);
-    if (e == NULL)
-        return;
-    if (p->tail == NULL) {
-        p->head = e;
-        p->tail = e;
-    } else {
-        p->tail->next = e;
-        p->tail = e;
-    }
-    p->len++;
+        Elm *e = new_elm(x);
+        if (p->tail == NULL) {
+                p->head = e;
+                p->tail = e;
+        } else {
+                p->tail->next = e;
+                p->tail = e;
+        }
+        p->len++;
 }
 
 /* p-ийн зааж буй List-д x утгыг эхэнд хийнэ
@@ -31,14 +32,12 @@ void l_push_back(List *p, Student x)
  */
 void l_push_front(List *p, Student x)
 {
-	Elm *e = new_elm(x);
-	if (e == NULL)
-        return;
-	e->next = p->head;
-	p->head = e;
-	if(p->tail == NULL)
-		p->tail = e;
-	p->len++;
+        Elm *e = new_elm(x);
+        e->next = p->head;
+        p->head = e;
+        if (p->tail == NULL)
+                p->tail = e;
+        p->len++;
 }
 
 /*
@@ -48,26 +47,28 @@ void l_push_front(List *p, Student x)
  */
 void l_insert(List *p, Student x, int pos)
 {
-	if(pos >= p->len || pos < 0){
-		l_push_back(p, x);
-		return;
-	}
-	if(pos == 0){
-		l_push_front(p, x);
-		return;
-	}
+        Elm *prev;
+        Elm *e;
+        int i;
 
-	Elm *prev = p->head;
-	int i;
-	for(i = 0; i < pos - 1; i++){
-		prev = prev->next;
-	}
-	Elm *e = new_elm(x);
-	if(e == NULL)
-		return;
-	e->next = prev->next;
-	prev->next = e;
-	p->len++;
+        if (pos <= 0) {
+                l_push_front(p, x);
+                return;
+        }
+        if (pos >= p->len) {
+                l_push_back(p, x);
+                return;
+        }
+
+        /* 0 < pos < len: (pos - 1)-р байрлалын зангилааны дараа оруулна */
+        prev = p->head;
+        for (i = 0; i < pos - 1; i++)
+                prev = prev->next;
+
+        e = new_elm(x);
+        e->next = prev->next;
+        prev->next = e;
+        p->len++;
 }
 
 
@@ -77,35 +78,43 @@ void l_insert(List *p, Student x, int pos)
  */
 void l_pop_front(List *p)
 {
-	if(p->head == NULL)
-		return;
-	Elm *old = p->head;
-	p->head = old->next;
-	if(p->head == NULL)
-		p->tail = NULL;
-	free(old);
-	p->len--;
+        Elm *e;
+
+        if (p->head == NULL)
+                return;
+
+        e = p->head;
+        p->head = e->next;
+        if (p->head == NULL)
+                p->tail = NULL;
+        free(e);
+        p->len--;
 }
 
 /* p-ийн зааж буй List-н төгсгөлөөс гаргана */
 void l_pop_back(List *p)
 {
-	if(p->head == NULL)
-		return;
-	if(p->head == p->tail){
-		free(p->head);
-		p->head = NULL;
-		p->tail = NULL;
-		p->len--;
-		return;
-	}
-	Elm *prev = p->head;
-	while (prev->next != p->tail)
-    	prev = prev->next;
-	free(p->tail);
-	prev->next = NULL;
-	p->tail = prev;
-	p->len--;
+        Elm *prev;
+
+        if (p->head == NULL)
+                return;
+
+        if (p->head == p->tail) {
+                free(p->head);
+                p->head = NULL;
+                p->tail = NULL;
+                p->len = 0;
+                return;
+        }
+
+        prev = p->head;
+        while (prev->next != p->tail)
+                prev = prev->next;
+
+        free(p->tail);
+        prev->next = NULL;
+        p->tail = prev;
+        p->len--;
 }
 
 /* p-ийн зааж буй List-н pos байрлалаас гаргана.
@@ -114,21 +123,28 @@ void l_pop_back(List *p)
  */
 void l_erase(List *p, int pos)
 {
-	if (pos < 0 || pos >= p->len)  
-        return;
-    if (pos == 0) {
-        l_pop_front(p);
-        return;                 
-    }
-    Elm *prev = p->head;
-    for (int i = 0; i < pos - 1; i++)
-        prev = prev->next;
-    Elm *target = prev->next;
-    prev->next = target->next;
-    if (target == p->tail)         
-        p->tail = prev;
-    free(target);
-    p->len--;
+        Elm *prev;
+        Elm *e;
+        int i;
+
+        if (pos < 0 || pos >= p->len)
+                return;
+
+        if (pos == 0) {
+                l_pop_front(p);
+                return;
+        }
+
+        prev = p->head;
+        for (i = 0; i < pos - 1; i++)
+                prev = prev->next;
+
+        e = prev->next;
+        prev->next = e->next;
+        if (e == p->tail)
+                p->tail = prev;
+        free(e);
+        p->len--;
 }
 
 /*
@@ -138,11 +154,9 @@ void l_erase(List *p, int pos)
  */
 void l_print(List *p)
 {
-	Elm *cur = p->head;
-	while(cur != NULL){
-		printf("%d\n", cur->x);
-		cur = cur->next;
-	}
+        Elm *e;
+        for (e = p->head; e != NULL; e = e->next)
+                printf("%s %s %s\n", e->x.ovog, e->x.ner, e->x.id);
 }
 
 /*
@@ -151,11 +165,10 @@ void l_print(List *p)
  */
 Elm *l_search(List *p, const char id[])
 {
-	Elm *cur = p->head;
-	while(cur != NULL){
-		if(cur->x == x)
-			return cur;
-		cur = cur->next;
-	}
-	return NULL;
+        Elm *e;
+        for (e = p->head; e != NULL; e = e->next) {
+                if (strcmp(e->x.id, id) == 0)
+                        return e;
+        }
+        return NULL;
 }
